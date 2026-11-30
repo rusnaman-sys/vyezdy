@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<title>Выезды — общие расходы</title>
+<meta name="theme-color" content="#14110f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Выезды">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#14110f; --bg2:#1c1815; --card:#221d19; --card2:#2a241f; --line:#352d27;
+  --text:#f4ede4; --muted:#a39689; --dim:#6f655c;
+  --amber:#ffab40; --amber2:#ff7a1a; --amberSoft:rgba(255,171,64,.14);
+  --green:#5fd68a; --greenSoft:rgba(95,214,138,.13);
+  --red:#ff6b5e; --redSoft:rgba(255,107,94,.13);
+  --r:18px; --safeB:env(safe-area-inset-bottom,0px); --safeT:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:Manrope,system-ui,-apple-system,sans-serif;font-size:16px;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;background:radial-gradient(1200px 500px at 80% -10%,rgba(255,122,26,.16),transparent 60%),radial-gradient(800px 400px at -10% 10%,rgba(255,171,64,.07),transparent 60%),var(--bg);background-attachment:fixed}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+.wrap{max-width:560px;margin:0 auto;padding:calc(14px + var(--safeT)) 16px calc(110px + var(--safeB))}
+h1,h2,h3,.display{font-family:Unbounded,Manrope,sans-serif;letter-spacing:-.01em;margin:0}
+.muted{color:var(--muted)} .dim{color:var(--dim)}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.grow{flex:1;min-width:0}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.num{font-variant-numeric:tabular-nums}
+
+/* top bar */
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:10px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:40px;height:40px;border-radius:13px;background:linear-gradient(140deg,var(--amber),var(--amber2));display:grid;place-items:center;font-size:21px;box-shadow:0 6px 20px rgba(255,122,26,.35)}
+.brand h1{font-size:21px}
+.me{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);padding:5px 12px 5px 5px;border-radius:99px;font-weight:600;font-size:14px;max-width:50%}
+.iconbtn{width:42px;height:42px;border-radius:14px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font-size:18px;flex:none}
+
+/* avatars */
+.av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12.5px;color:#1a1410;flex:none}
+.av.lg{width:40px;height:40px;font-size:15px}
+.stack{display:flex}.stack .av{border:2px solid var(--card);margin-left:-8px}.stack .av:first-child{margin-left:0}
+
+/* cards */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.trip{display:block;width:100%;text-align:left;margin-bottom:12px;position:relative;overflow:hidden;transition:transform .15s}
+.trip:active{transform:scale(.985)}
+.trip .em{width:52px;height:52px;border-radius:16px;background:var(--card2);display:grid;place-items:center;font-size:28px;flex:none}
+.trip h3{font-size:16px;margin-bottom:3px}
+.trip .sum{font-family:Unbounded;font-size:17px}
+.trip .foot{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.b-green{background:var(--greenSoft);color:var(--green)} .b-red{background:var(--redSoft);color:var(--red)} .b-gray{background:var(--card2);color:var(--muted)} .b-amber{background:var(--amberSoft);color:var(--amber)}
+.section-t{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:22px 4px 10px}
+
+/* hero */
+.hero{border-radius:24px;padding:20px;background:linear-gradient(150deg,#3a2614 0%,#24180f 55%,#1d1612 100%);border:1px solid #4a3220;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(255,171,64,.35),transparent 65%)}
+.hero .em{font-size:40px;line-height:1}
+.hero h2{font-size:22px;margin:10px 0 4px;position:relative;z-index:1}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:18px;position:relative;z-index:1}
+.stat{background:rgba(0,0,0,.25);border-radius:14px;padding:10px 11px}
+.stat .l{font-size:11.5px;color:var(--muted);font-weight:600}
+.stat .v{font-family:Unbounded;font-size:15px;margin-top:3px}
+
+/* tabs */
+.tabs{display:flex;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:4px;margin:16px 0 14px;position:sticky;top:calc(6px + var(--safeT));z-index:5;backdrop-filter:blur(10px)}
+.tabs button{flex:1;padding:10px 4px;border-radius:11px;font-weight:700;font-size:14px;color:var(--muted)}
+.tabs button.on{background:var(--amber);color:#1a1108}
+
+/* expenses */
+.day{font-size:12.5px;font-weight:700;color:var(--dim);margin:16px 4px 8px;text-transform:uppercase;letter-spacing:.06em}
+.exp{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin-bottom:8px}
+.exp .ic{width:42px;height:42px;border-radius:13px;background:var(--card2);display:grid;place-items:center;font-size:21px;flex:none}
+.exp .t{font-weight:700;font-size:15px}
+.exp .s{font-size:12.5px;color:var(--muted);margin-top:2px}
+.exp .a{font-weight:800;font-size:15.5px;text-align:right}
+
+/* balances */
+.bal{padding:12px 0;border-bottom:1px solid var(--line)}
+.bal:last-child{border-bottom:0}
+.bar{height:6px;border-radius:9px;background:var(--card2);margin-top:8px;position:relative;overflow:hidden}
+.bar i{position:absolute;top:0;bottom:0;border-radius:9px}
+.xfer{display:flex;align-items:center;gap:10px;padding:12px;border-radius:16px;background:var(--card2);margin-bottom:8px}
+.arrow{color:var(--amber);font-size:18px}
+.pill{padding:8px 13px;border-radius:11px;font-weight:700;font-size:13px;background:var(--amber);color:#1a1108;flex:none}
+.pill.ghost{background:transparent;border:1px solid var(--line);color:var(--muted)}
+.cat{margin:10px 0}
+.cat .bar{height:8px}
+
+/* fab */
+.fab{white-space:nowrap;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + var(--safeB));z-index:20;display:flex;align-items:center;gap:8px;padding:16px 26px;border-radius:99px;font-weight:800;font-size:16px;color:#1a1108;background:linear-gradient(135deg,var(--amber),var(--amber2));box-shadow:0 10px 30px rgba(255,122,26,.45),0 2px 0 rgba(255,255,255,.25) inset}
+.fab:active{transform:translateX(-50%) scale(.96)}
+
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;opacity:0;transition:opacity .2s;backdrop-filter:blur(2px)}
+.scrim.on{opacity:1}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-width:560px;margin:0 auto;background:var(--bg2);border:1px solid var(--line);border-bottom:0;border-radius:26px 26px 0 0;padding:10px 18px calc(18px + var(--safeB));max-height:92vh;overflow-y:auto;transform:translateY(100%);transition:transform .28s cubic-bezier(.2,.9,.3,1);-webkit-overflow-scrolling:touch}
+.sheet:not(.on){visibility:hidden;transition:transform .28s,visibility 0s .28s}
+.sheet.on{transform:none}
+.grab{width:42px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 14px}
+.sheet h3{font-size:18px;margin-bottom:16px}
+label.l{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin:16px 2px 7px;text-transform:uppercase;letter-spacing:.06em}
+.inp{width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:16px;outline:none}
+.inp:focus{border-color:var(--amber)}
+.amount{display:flex;align-items:baseline;justify-content:center;gap:6px;padding:8px 0 4px}
+.amount input{background:none;border:0;outline:none;font-family:Unbounded;font-size:42px;text-align:center;width:100%;color:var(--text)}
+.amount input::placeholder{color:var(--dim)}
+.amount span{font-family:Unbounded;font-size:28px;color:var(--amber)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:8px 13px 8px 8px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-weight:600;font-size:14px}
+.chip.noav{padding:9px 14px}
+.chip.on{background:var(--amberSoft);border-color:var(--amber);color:var(--amber)}
+.chip .x{opacity:.6;margin-left:2px}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{flex:1;padding:8px;border-radius:9px;font-weight:700;font-size:13.5px;color:var(--muted)}
+.seg button.on{background:var(--card2);color:var(--text)}
+.btn{display:block;width:100%;padding:16px;border-radius:16px;font-weight:800;font-size:16px;text-align:center;background:linear-gradient(135deg,var(--amber),var(--amber2));color:#1a1108;margin-top:20px}
+.btn:disabled{opacity:.4}
+.btn.sec{background:var(--card);color:var(--text);border:1px solid var(--line)}
+.btn.danger{background:var(--redSoft);color:var(--red)}
+.btn.sm{padding:12px;font-size:14px;margin-top:10px}
+.custom-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.custom-row input{width:120px;text-align:right}
+.hint{font-size:13px;color:var(--muted);margin-top:8px}
+.hint.err{color:var(--red)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.emojis{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.emojis button{font-size:24px;width:46px;height:46px;border-radius:13px;background:var(--card);border:1px solid var(--line);flex:none}
+.emojis button.on{border-color:var(--amber);background:var(--amberSoft)}
+
+/* misc */
+.empty{text-align:center;padding:50px 20px;color:var(--muted)}
+.empty .big{font-size:56px;margin-bottom:12px}
+.toast{position:fixed;left:50%;top:calc(14px + var(--safeT));transform:translate(-50%,-150%);background:var(--card2);border:1px solid var(--line);padding:12px 18px;border-radius:14px;font-weight:600;font-size:14px;z-index:60;transition:transform .25s;max-width:90vw;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.toast.on{transform:translate(-50%,0)}
+.sync{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block}
+.sync.busy{background:var(--amber);animation:pulse 1s infinite}
+.sync.err{background:var(--red)}
+@keyframes pulse{50%{opacity:.3}}
+.demo{background:var(--amberSoft);color:var(--amber);border-radius:12px;padding:10px 14px;font-size:13px;font-weight:600;margin-bottom:14px}
+.back{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--muted);padding:8px 0}
+.closed-ribbon{position:absolute;right:14px;top:14px}
+.linkbtn{color:var(--amber);font-weight:700;font-size:14px}
+.spinner{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--amber);border-radius:50%;animation:spin .8s linear infinite;margin:60px auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="spinner"></div></div>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ======================= НАСТРОЙКИ ======================= */
+// URL веб-приложения Apps Script. Пусто → демо-режим (данные только в этом браузере).
+const API_URL = 'https://script.google.com/macros/s/AKfycbyDlVlmKvbjGqByARJXLLTBM5ATHvs4s7HWmUCnxNwOeI3ZaCRrGXs7--gPplUF_Tbj2g/exec';
+/* ========================================================= */
+
+const CATS = [
+  {k:'Еда', i:'🍖'}, {k:'Продукты', i:'🛒'}, {k:'Топливо', i:'⛽'}, {k:'Жильё', i:'🏕️'},
+  {k:'Транспорт', i:'🚙'}, {k:'Алкоголь', i:'🍺'}, {k:'Снаряжение', i:'🎒'},
+  {k:'Развлечения', i:'🎣'}, {k:'Другое', i:'📦'}
+];
+const EMOJIS = ['🏕️','🎣','🏔️','🔥','🏖️','🚙','⛺','🛶','🏂','🦌','🌲','🍖','🎉','✈️'];
+const AV_COLORS = ['#ffab40','#5fd68a','#7cc4ff','#ff8fab','#c3a6ff','#ffd166','#6ee7d8','#ff9f68','#a8e06b','#f4a3ff'];
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const today = () => { const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+const nowIso = () => new Date().toISOString();
+const money = n => Math.round(Number(n)||0).toLocaleString('ru-RU').replace(/,/g,' ') + ' ₸';
+const moneyShort = n => { n = Math.round(Number(n)||0); return Math.abs(n) >= 1e6 ? (n/1e6).toFixed(1).replace('.',',')+' млн ₸' : money(n); };
+const MONTHS = ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
+const fmtDate = s => { if(!s) return ''; const [y,m,d] = String(s).slice(0,10).split('-'); return +d + ' ' + MONTHS[+m-1]; };
+const fmtRange = (a,b) => !a ? '' : (!b || a===b) ? fmtDate(a) : fmtDate(a) + ' — ' + fmtDate(b);
+const splitList = s => Array.isArray(s) ? s : String(s||'').split(',').map(x=>x.trim()).filter(Boolean);
+const catIcon = k => (CATS.find(c=>c.k===k)||CATS[CATS.length-1]).i;
+function avColor(name){ let h=0; for(const c of String(name)) h=(h*31+c.charCodeAt(0))>>>0; return AV_COLORS[h%AV_COLORS.length]; }
+const av = (name, cls='') => `<span class="av ${cls}" style="background:${avColor(name)}">${esc(String(name).trim().slice(0,1).toUpperCase())}</span>`;
+
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v==null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+
+/* ======================= ДАННЫЕ ======================= */
+let DB = store.get('vz_cache', null) || {trips:[], expenses:[], payments:[], friends:[]};
+let ME = store.get('vz_me', '');
+let PIN = store.get('vz_pin', '');
+let loaded = !!store.get('vz_cache', null);
+let syncState = 'ok';
+const DEMO = !API_URL;
+
+// Основной канал — fetch без кук (не ломается, когда в браузере несколько Google-аккаунтов); запасной — JSONP
+async function jsonp(params){
+  const q = new URLSearchParams({...params, pin: PIN, _: Date.now()});
+  let res;
+  try {
+    const r = await fetch(API_URL + (API_URL.includes('?') ? '&' : '?') + q.toString(), {credentials:'omit', cache:'no-store'});
+    res = await r.json();
+  } catch (e) { return jsonpTag(params); }
+  if (res && res.ok) return res.data;
+  throw new Error(res && res.error || 'Ошибка');
+}
+function jsonpTag(params){
+  return new Promise((resolve, reject) => {
+    const cb = '__vz' + Math.random().toString(36).slice(2);
+    const q = new URLSearchParams({...params, pin: PIN, callback: cb, _: Date.now()});
+    const s = document.createElement('script');
+    const t = setTimeout(() => { cleanup(); reject(new Error('Нет связи с сервером')); }, 25000);
+    function cleanup(){ clearTimeout(t); delete window[cb]; s.remove(); }
+    window[cb] = res => { cleanup(); res && res.ok ? resolve(res.data) : reject(new Error(res && res.error || 'Ошибка')); };
+    s.onerror = () => { cleanup(); reject(new Error('Нет связи с сервером')); };
+    s.src = API_URL + (API_URL.includes('?') ? '&' : '?') + q.toString();
+    document.body.appendChild(s);
+  });
+}
+
+/* демо-бэкенд в localStorage — та же логика, что в Apps Script */
+const demoApi = {
+  db(){ const d = store.get('vz_demo', {}); ['trips','expenses','payments','friends'].forEach(k => d[k] = d[k] || []); return d; },
+  save(d){ store.set('vz_demo', d); },
+  call(action, data){
+    const d = this.db();
+    const coll = {saveTrip:'trips', saveExpense:'expenses', savePayment:'payments', saveFriend:'friends', deleteExpense:'expenses', deletePayment:'payments', deleteFriend:'friends'}[action];
+    if (action.startsWith('save')) {
+      const row = {...data}; for (const k in row) if (Array.isArray(row[k])) row[k] = row[k].join(', ');
+      const i = d[coll].findIndex(x => x.id === data.id); i>=0 ? d[coll][i] = row : d[coll].push(row);
+    } else if (action === 'deleteTrip') {
+      d.trips = d.trips.filter(x => x.id !== data.id);
+      d.expenses = d.expenses.filter(x => x.tripId !== data.id);
+      d.payments = d.payments.filter(x => x.tripId !== data.id);
+    } else if (coll) d[coll] = d[coll].filter(x => x.id !== data.id);
+    this.save(d); return Promise.resolve(JSON.parse(JSON.stringify(d)));
+  }
+};
+
+function setSync(s){ syncState = s; const el = $('#sync'); if (el) el.className = 'sync ' + (s==='ok'?'':s); }
+
+function normalize(d){
+  d.trips = d.trips||[]; d.expenses = d.expenses||[]; d.payments = d.payments||[]; d.friends = d.friends||[];
+  d.friends.forEach(f => { f.name = String(f.name||''); f.phone = normPhone(f.phone); });
+  d.trips.forEach(t => { t.members = splitList(t.members); t.status = t.status || 'open'; t.dateFrom = String(t.dateFrom||'').slice(0,10); t.dateTo = String(t.dateTo||'').slice(0,10); });
+  d.expenses.forEach(e => { e.amount = Number(e.amount)||0; e.date = String(e.date||'').slice(0,10); });
+  d.payments.forEach(p => { p.amount = Number(p.amount)||0; });
+  return d;
+}
+
+async function refresh(silent){
+  setSync('busy');
+  try {
+    const d = DEMO ? await demoApi.call('none', {}) : await jsonp({action:'all'});
+    DB = normalize(d); loaded = true; store.set('vz_cache', DB); setSync('ok'); render();
+  } catch (e) {
+    setSync('err');
+    if (e.message === 'PIN') return askPin();
+    if (!silent) toast('⚠️ ' + e.message);
+    if (!loaded) { loaded = true; render(); }
+  }
+}
+
+let queue = Promise.resolve();
+function mutate(action, data, localApply){
+  localApply(); normalize(DB); store.set('vz_cache', DB); render();
+  queue = queue.then(async () => {
+    setSync('busy');
+    try {
+      const d = DEMO ? await demoApi.call(action, data) : await jsonp({action, data: JSON.stringify(data)});
+      DB = normalize(d); store.set('vz_cache', DB); setSync('ok'); render();
+    } catch (e) {
+      setSync('err');
+      if (e.message === 'PIN') return askPin();
+      toast('⚠️ Не сохранилось: ' + e.message);
+      refresh(true);
+    }
+  });
+}
+const upsertLocal = (coll, obj) => () => { const i = DB[coll].findIndex(x=>x.id===obj.id); i>=0 ? DB[coll][i] = {...obj} : DB[coll].push({...obj}); };
+const removeLocal = (coll, id) => () => { DB[coll] = DB[coll].filter(x=>x.id!==id); };
+
+/* ======================= РАСЧЁТЫ ======================= */
+function shares(e, members){
+  // возвращает {имя: доля}
+  const raw = String(Array.isArray(e.splitAmong) ? e.splitAmong.join(', ') : e.splitAmong || '');
+  const out = {};
+  if (raw.includes(':')) {
+    raw.split(',').forEach(p => { const [n, v] = p.split(':'); if (n && n.trim()) out[n.trim()] = Number(v)||0; });
+    return out;
+  }
+  let list = splitList(raw); if (!list.length) list = members;
+  if (!list.length) return out;
+  const each = e.amount / list.length;
+  list.forEach(n => out[n] = each);
+  return out;
+}
+
+function calc(trip){
+  const exps = DB.expenses.filter(e => e.tripId === trip.id);
+  const pays = DB.payments.filter(p => p.tripId === trip.id);
+  const names = [...trip.members];
+  const add = n => { if (n && !names.includes(n)) names.push(n); };
+  exps.forEach(e => { add(e.payer); Object.keys(shares(e, trip.members)).forEach(add); });
+  pays.forEach(p => { add(p.from); add(p.to); });
+  const P = {}; names.forEach(n => P[n] = {name:n, paid:0, share:0, sent:0, got:0});
+  let total = 0; const cats = {};
+  exps.forEach(e => {
+    total += e.amount; P[e.payer].paid += e.amount;
+    cats[e.category||'Другое'] = (cats[e.category||'Другое']||0) + e.amount;
+    const sh = shares(e, trip.members); for (const n in sh) P[n].share += sh[n];
+  });
+  pays.forEach(p => { P[p.from].sent += p.amount; P[p.to].got += p.amount; });
+  const people = names.map(n => { const x = P[n]; x.balance = x.paid - x.share + x.sent - x.got; return x; });
+  return {exps, pays, people, total, cats, transfers: settle(people)};
+}
+
+function settle(people){
+  const cr = people.filter(p => p.balance > 0.5).map(p => ({n:p.name, v:p.balance})).sort((a,b)=>b.v-a.v);
+  const db = people.filter(p => p.balance < -0.5).map(p => ({n:p.name, v:-p.balance})).sort((a,b)=>b.v-a.v);
+  const out = []; let i=0, j=0;
+  while (i < db.length && j < cr.length) {
+    const v = Math.min(db[i].v, cr[j].v);
+    const r = Math.round(v);
+    if (r > 0) out.push({from: db[i].n, to: cr[j].n, amount: r});
+    db[i].v -= v; cr[j].v -= v;
+    if (db[i].v < 0.5) i++; if (cr[j].v < 0.5) j++;
+  }
+  return out;
+}
+
+function normPhone(v){
+  let d = String(v||'').replace(/\D/g,'');
+  if (d.length === 11 && d[0] === '8') d = '7' + d.slice(1);
+  if (d.length === 10) d = '7' + d;
+  return d;
+}
+const phoneOk = v => normPhone(v).length >= 11;
+const fmtPhone = v => { const d = normPhone(v); return d.length === 11 ? `+${d[0]} ${d.slice(1,4)} ${d.slice(4,7)} ${d.slice(7,9)} ${d.slice(9)}` : (d ? '+'+d : ''); };
+const friendOf = name => DB.friends.find(f => f.name.toLowerCase() === String(name).toLowerCase());
+const tripUrl = id => location.href.split('#')[0] + '#/t/' + encodeURIComponent(id);
+function inviteText(t){
+  return `${t.emoji||'🏕️'} ${t.name}${t.dateFrom ? ' ('+fmtRange(t.dateFrom,t.dateTo)+')' : ''}\nТы в выезде! Траты записываем тут:\n${tripUrl(t.id)}`;
+}
+const waLink = (phone, text) => `https://wa.me/${normPhone(phone)}?text=${encodeURIComponent(text)}`;
+function saveFriend(name, phone){
+  const ex = friendOf(name);
+  const obj = ex ? {...ex, phone: normPhone(phone)} : {id: uid('f'), name, phone: normPhone(phone), addedBy: ME, createdAt: nowIso()};
+  mutate('saveFriend', obj, upsertLocal('friends', obj));
+  return obj;
+}
+
+function allNames(){
+  const s = new Set(); DB.friends.forEach(f => s.add(f.name)); DB.trips.forEach(t => t.members.forEach(m => s.add(m))); if (ME) s.add(ME);
+  return [...s].sort((a,b)=>a.localeCompare(b,'ru'));
+}
+
+/* ======================= UI ======================= */
+let route = {view:'home'}, tab = store.get('vz_tab', 'exp');
+function parseHash(){
+  const h = location.hash.replace(/^#\/?/, '');
+  const m = h.match(/^t\/(.+)$/);
+  route = m ? {view:'trip', id: decodeURIComponent(m[1])} : {view:'home'};
+}
+window.addEventListener('hashchange', () => { parseHash(); closeSheet(); render(); window.scrollTo(0,0); });
+
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(()=>t.classList.remove('on'), 2600); }
+
+function render(){
+  const app = $('#app');
+  if (!ME) { app.innerHTML = ''; return askMe(); }
+  if (!loaded) { app.innerHTML = '<div class="spinner"></div>'; return; }
+  if (route.view === 'trip') {
+    const t = DB.trips.find(x => x.id === route.id);
+    if (!t) { app.innerHTML = topBar() + `<div class="empty"><div class="big">🔍</div>Выезд не найден.<br>Возможно, его удалили.<br><br><a class="linkbtn" href="#/">← Ко всем выездам</a></div>`; return; }
+    app.innerHTML = tripView(t);
+  } else app.innerHTML = homeView();
+}
+
+function topBar(){
+  return `<div class="top">
+    <div class="brand"><div class="logo">🔥</div><h1>Выезды</h1></div>
+    <div class="row" style="gap:8px;min-width:0"><button class="iconbtn" onclick="openFriends()" aria-label="Друзья">👥</button>
+    <button class="me" onclick="askMe(true)" style="max-width:none"><span class="sync ${syncState==='ok'?'':syncState}" id="sync"></span>${av(ME)}<span class="ell">${esc(ME)}</span></button></div>
+  </div>` + (DEMO ? `<div class="demo">Демо-режим: данные хранятся только в этом браузере. Подключите Apps Script, чтобы делиться с друзьями.</div>` : '');
+}
+
+function homeView(){
+  const trips = [...DB.trips].sort((a,b) => (a.status==='closed') - (b.status==='closed') || String(b.dateFrom||b.createdAt).localeCompare(String(a.dateFrom||a.createdAt)));
+  let h = topBar();
+  if (!trips.length) {
+    h += `<div class="empty"><div class="big">🏕️</div><h3 style="color:var(--text);margin-bottom:8px">Пока ни одного выезда</h3>Создайте первый — добавьте друзей,<br>записывайте траты, а в конце приложение<br>само посчитает, кто кому сколько должен.</div>`;
+  } else {
+    const open = trips.filter(t=>t.status!=='closed'), closed = trips.filter(t=>t.status==='closed');
+    if (open.length) h += `<div class="section-t">Активные</div>` + open.map(tripCard).join('');
+    if (closed.length) h += `<div class="section-t">Завершённые</div>` + closed.map(tripCard).join('');
+  }
+  h += `<button class="fab" onclick="openTripForm()">＋ Новый выезд</button>`;
+  return h;
+}
+
+function tripCard(t){
+  const c = calc(t); const me = c.people.find(p => p.name === ME);
+  let badge = '';
+  if (me && Math.abs(me.balance) >= 1) badge = me.balance > 0 ? `<span class="badge b-green">Вам должны ${money(me.balance)}</span>` : `<span class="badge b-red">Вы должны ${money(-me.balance)}</span>`;
+  else if (me && c.total) badge = `<span class="badge b-gray">Вы в расчёте ✓</span>`;
+  return `<a class="card trip" href="#/t/${encodeURIComponent(t.id)}" style="text-decoration:none;color:inherit">
+    ${t.status==='closed' ? '<span class="badge b-gray closed-ribbon">Завершён</span>' : ''}
+    <div class="row"><div class="em">${esc(t.emoji||'🏕️')}</div>
+      <div class="grow"><h3 class="ell" style="padding-right:${t.status==='closed'?'80px':'0'}">${esc(t.name)}</h3>
+        <div class="muted ell" style="font-size:13.5px">${[fmtRange(t.dateFrom,t.dateTo), t.place].filter(Boolean).map(esc).join(' · ') || '&nbsp;'}</div></div></div>
+    <div class="row between foot">
+      <div class="row"><div class="stack">${t.members.slice(0,5).map(m=>av(m)).join('')}</div>${t.members.length>5?`<span class="muted" style="font-size:13px">+${t.members.length-5}</span>`:''}</div>
+      <div style="text-align:right"><div class="sum num">${moneyShort(c.total)}</div></div>
+    </div>
+    ${badge ? `<div style="margin-top:10px">${badge}</div>` : ''}
+  </a>`;
+}
+
+function tripView(t){
+  const c = calc(t); const me = c.people.find(p=>p.name===ME);
+  const closed = t.status === 'closed';
+  let h = `<div class="row between" style="margin-bottom:10px"><a class="back" href="#/" style="text-decoration:none">‹ Все выезды</a>
+    <div class="row"><span class="sync ${syncState==='ok'?'':syncState}" id="sync"></span><button class="iconbtn" onclick="shareTrip('${esc(t.id)}')" aria-label="Поделиться">↗</button></div></div>`;
+  if (DEMO) h += `<div class="demo">Демо-режим — данные только в этом браузере.</div>`;
+  h += `<div class="hero">
+    <div class="row between"><div class="em">${esc(t.emoji||'🏕️')}</div>${closed?'<span class="badge b-gray">Завершён</span>':'<span class="badge b-amber">Идёт</span>'}</div>
+    <h2>${esc(t.name)}</h2>
+    <div class="muted" style="font-size:14px;position:relative;z-index:1">${[fmtRange(t.dateFrom,t.dateTo), t.place].filter(Boolean).map(esc).join(' · ')}</div>
+    <div class="stats">
+      <div class="stat"><div class="l">Всего</div><div class="v num">${moneyShort(c.total)}</div></div>
+      <div class="stat"><div class="l">На человека</div><div class="v num">${moneyShort(t.members.length ? c.total/t.members.length : 0)}</div></div>
+      <div class="stat"><div class="l">${me && me.balance < -0.5 ? 'Вы должны' : 'Вам вернут'}</div><div class="v num" style="color:${me && me.balance < -0.5 ? 'var(--red)' : me && me.balance > 0.5 ? 'var(--green)' : 'var(--text)'}">${me ? moneyShort(Math.abs(me.balance)) : '—'}</div></div>
+    </div>
+  </div>`;
+  h += `<div class="tabs">
+    <button class="${tab==='exp'?'on':''}" onclick="setTab('exp')">Траты · ${c.exps.length}</button>
+    <button class="${tab==='sum'?'on':''}" onclick="setTab('sum')">Итоги</button>
+    <button class="${tab==='info'?'on':''}" onclick="setTab('info')">Выезд</button>
+  </div>`;
+  if (tab === 'exp') h += expList(t, c);
+  else if (tab === 'sum') h += summary(t, c);
+  else h += infoTab(t, c);
+  if (!closed && tab !== 'info') h += `<button class="fab" onclick="openExpForm('${esc(t.id)}')">＋ Добавить трату</button>`;
+  return h;
+}
+function setTab(x){ tab = x; store.set('vz_tab', x); render(); }
+
+function splitHint(e, t){
+  const raw = String(e.splitAmong||'');
+  if (raw.includes(':')) return 'точные суммы';
+  const list = splitList(raw);
+  if (!list.length || (list.length === t.members.length && t.members.every(m=>list.includes(m)))) return 'на всех';
+  const out = t.members.filter(m => !list.includes(m));
+  if (list.length === 1) return 'только ' + list[0];
+  if (out.length && out.length <= 2) return 'без ' + out.join(', ');
+  return 'на ' + list.length + ' чел.';
+}
+
+function expList(t, c){
+  if (!c.exps.length) return `<div class="empty"><div class="big">🧾</div>Трат пока нет.<br>Нажмите «Добавить трату» внизу.</div>`;
+  const groups = {};
+  [...c.exps].sort((a,b) => String(b.date).localeCompare(String(a.date)) || String(b.createdAt).localeCompare(String(a.createdAt)))
+    .forEach(e => (groups[e.date||'—'] = groups[e.date||'—'] || []).push(e));
+  let h = '';
+  for (const d in groups) {
+    const sum = groups[d].reduce((s,e)=>s+e.amount,0);
+    h += `<div class="day row between"><span>${d==='—'?'Без даты':fmtDate(d)}</span><span class="num">${money(sum)}</span></div>`;
+    h += groups[d].map(e => `<button class="exp" onclick="openExpForm('${esc(t.id)}','${esc(e.id)}')">
+      <div class="ic">${catIcon(e.category)}</div>
+      <div class="grow"><div class="t ell">${esc(e.title || e.category || 'Трата')}</div>
+        <div class="s ell">${esc(e.payer)} оплатил · ${esc(splitHint(e,t))}</div></div>
+      <div class="a num">${money(e.amount)}</div></button>`).join('');
+  }
+  return h;
+}
+
+function summary(t, c){
+  if (!c.exps.length && !c.pays.length) return `<div class="empty"><div class="big">📊</div>Добавьте траты — здесь появится,<br>кто сколько потратил и кто кому должен.</div>`;
+  let h = '';
+  // переводы
+  h += `<div class="section-t">Кто кому переводит</div>`;
+  if (!c.transfers.length) h += `<div class="card" style="text-align:center"><div style="font-size:34px">🤝</div><div style="font-weight:700;margin-top:6px">Все в расчёте</div><div class="muted" style="font-size:13.5px;margin-top:4px">Никто никому ничего не должен</div></div>`;
+  else h += c.transfers.map(x => `<div class="xfer">
+      ${av(x.from)}<div class="grow"><div style="font-weight:700;font-size:14.5px" class="ell">${esc(x.from)} <span class="arrow">→</span> ${esc(x.to)}</div>
+      <div class="num" style="font-family:Unbounded;font-size:16px;margin-top:2px">${money(x.amount)}</div></div>
+      <button class="pill" onclick="markPaid('${esc(t.id)}','${esc(x.from)}','${esc(x.to)}',${x.amount})">Перевёл ✓</button></div>`).join('');
+  if (c.transfers.length) h += `<div class="hint">Нажмите «Перевёл», когда деньги отправлены (Kaspi и т.п.) — долг закроется.</div>`;
+
+  // баланс по людям
+  const maxAbs = Math.max(1, ...c.people.map(p => Math.max(p.paid, p.share)));
+  h += `<div class="section-t">По участникам</div><div class="card" style="padding:4px 16px">`;
+  h += c.people.map(p => {
+    const b = Math.round(p.balance);
+    const badge = Math.abs(b) < 1 ? `<span class="badge b-gray">в расчёте</span>` : b > 0 ? `<span class="badge b-green">+${money(b)}</span>` : `<span class="badge b-red">−${money(-b)}</span>`;
+    return `<div class="bal">
+      <div class="row">${av(p.name)}<div class="grow"><div style="font-weight:700" class="ell">${esc(p.name)}${p.name===ME?' <span class="dim">(вы)</span>':''}</div>
+        <div class="muted num" style="font-size:12.5px">заплатил ${money(p.paid)} · доля ${money(p.share)}${p.sent||p.got?` · переводы ${p.sent?'−'+money(p.sent):''}${p.got?' +'+money(p.got):''}`:''}</div></div>${badge}</div>
+      <div class="bar"><i style="left:0;width:${p.paid/maxAbs*100}%;background:var(--amber);opacity:.9"></i></div>
+      <div class="bar" style="margin-top:4px;height:4px"><i style="left:0;width:${p.share/maxAbs*100}%;background:var(--muted);opacity:.5"></i></div>
+    </div>`;
+  }).join('') + `</div><div class="hint row" style="gap:14px"><span><span style="display:inline-block;width:10px;height:4px;background:var(--amber);border-radius:3px"></span> заплатил</span><span><span style="display:inline-block;width:10px;height:4px;background:var(--muted);border-radius:3px"></span> его доля</span></div>`;
+
+  // категории
+  const cats = Object.entries(c.cats).sort((a,b)=>b[1]-a[1]);
+  if (cats.length) {
+    h += `<div class="section-t">На что ушли деньги</div><div class="card">` + cats.map(([k,v]) => `<div class="cat">
+      <div class="row between" style="font-size:14px"><span>${catIcon(k)} ${esc(k)}</span><span class="num" style="font-weight:700">${money(v)} <span class="dim">· ${Math.round(v/c.total*100)}%</span></span></div>
+      <div class="bar"><i style="left:0;width:${v/cats[0][1]*100}%;background:linear-gradient(90deg,var(--amber2),var(--amber))"></i></div></div>`).join('') + `</div>`;
+  }
+
+  // проведённые переводы
+  if (c.pays.length) {
+    h += `<div class="section-t">Уже переведено</div>` + c.pays.map(p => `<div class="xfer" style="opacity:.75">
+      <span style="font-size:18px">✅</span><div class="grow"><div style="font-weight:600;font-size:14px" class="ell">${esc(p.from)} → ${esc(p.to)}</div><div class="num muted" style="font-size:13px">${money(p.amount)}</div></div>
+      <button class="pill ghost" onclick="undoPay('${esc(p.id)}')">Отменить</button></div>`).join('');
+  }
+  h += `<button class="btn sec" onclick="copySummary('${esc(t.id)}')">📋 Скопировать итог для чата</button>`;
+  return h;
+}
+
+function infoTab(t, c){
+  const closed = t.status === 'closed';
+  return `<div class="card">
+    <div class="row between"><div class="muted" style="font-weight:700;font-size:13px">УЧАСТНИКИ · ${t.members.length}</div><button class="linkbtn" onclick="openTripForm('${esc(t.id)}')">Изменить</button></div>
+    <div class="chips" style="margin-top:12px">${t.members.map(m => `<span class="chip">${av(m)}${esc(m)}</span>`).join('')}</div>
+    <div class="muted" style="font-size:13px;margin-top:14px">Создал ${esc(t.createdBy||'—')}${t.createdAt?' · '+fmtDate(t.createdAt):''}</div>
+  </div>
+  <button class="btn sec" onclick="openTripForm('${esc(t.id)}')">✏️ Редактировать выезд</button>
+  <button class="btn sm" style="background:#25d366;color:#08240f" onclick="openInvite('${esc(t.id)}')">💬 Пригласить в WhatsApp</button>
+  <button class="btn sec sm" onclick="shareTrip('${esc(t.id)}')">↗ Поделиться ссылкой</button>
+  <button class="btn ${closed?'sec':''}" onclick="toggleClose('${esc(t.id)}')">${closed ? '↺ Открыть снова' : '🏁 Завершить выезд'}</button>
+  <div class="hint">${closed ? 'Выезд завершён — новые траты добавить нельзя, пока не откроете снова.' : 'После завершения траты фиксируются, остаются только расчёты.'}</div>
+  <button class="btn danger sm" style="margin-top:30px" onclick="delTrip('${esc(t.id)}')">Удалить выезд</button>`;
+}
+
+/* ======================= ШТОРКИ ======================= */
+function openSheet(html){ const s = $('#sheet'); s.innerHTML = '<div class="grab"></div>' + html; $('#scrim').style.display='block'; requestAnimationFrame(()=>{ $('#scrim').classList.add('on'); s.classList.add('on'); }); }
+function closeSheet(){ $('#scrim').classList.remove('on'); $('#sheet').classList.remove('on'); setTimeout(()=>{ if(!$('#sheet').classList.contains('on')) $('#scrim').style.display='none'; }, 250); }
+$('#scrim').onclick = () => { if (ME) closeSheet(); };
+
+function askMe(change){
+  const names = allNames();
+  openSheet(`<h3>${change ? 'Сменить имя' : 'Привет! Как вас зовут?'}</h3>
+    <div class="muted" style="font-size:14px;margin-top:-8px">Имя нужно, чтобы отмечать, кто платил. Запомнится на этом телефоне.</div>
+    ${names.length ? `<label class="l">Выбрать</label><div class="chips">${names.map(n=>`<button class="chip ${n===ME?'on':''}" onclick="setMe(this.dataset.n)" data-n="${esc(n)}">${av(n)}${esc(n)}</button>`).join('')}</div><label class="l">Или ввести</label>` : '<label class="l">Ваше имя</label>'}
+    <input class="inp" id="meInp" placeholder="Например, Рустам" maxlength="24" value="">
+    <button class="btn" onclick="setMe($('#meInp').value)">Готово</button>`);
+}
+function setMe(n){ n = String(n||'').replace(/[,:'"\\]/g,'').trim(); if (!n) return toast('Введите имя'); ME = n; store.set('vz_me', n); closeSheet(); render(); }
+
+function askPin(){
+  openSheet(`<h3>Введите PIN группы</h3><div class="muted" style="font-size:14px;margin-top:-8px">Его знает тот, кто настраивал приложение.</div>
+    <input class="inp" id="pinInp" inputmode="numeric" style="margin-top:16px;text-align:center;font-size:24px;letter-spacing:.3em" maxlength="12">
+    <button class="btn" onclick="PIN=$('#pinInp').value.trim();store.set('vz_pin',PIN);closeSheet();refresh()">Войти</button>`);
+}
+
+/* --- приглашения в WhatsApp --- */
+function openInvite(tripId){
+  const t = DB.trips.find(x=>x.id===tripId); if (!t) return;
+  const others = t.members.filter(m => m !== ME);
+  const text = inviteText(t);
+  openSheet(`<h3>Пригласить в WhatsApp</h3>
+    <div class="card" style="font-size:14px;white-space:pre-line;color:var(--muted);padding:12px 14px;margin-top:-6px">${esc(text)}</div>
+    <div style="margin-top:14px">${others.length ? others.map(m => { const f = friendOf(m); const ph = f && f.phone;
+      return `<div class="xfer">${av(m)}<div class="grow"><div style="font-weight:700" class="ell">${esc(m)}</div>
+        ${ph ? `<div class="muted num" style="font-size:12.5px">${esc(fmtPhone(ph))}</div>` : `<div class="row" style="margin-top:6px;gap:6px"><input class="inp" style="padding:9px 10px;font-size:14px" placeholder="Номер телефона" inputmode="tel" id="ph_${esc(m)}"><button class="pill ghost" data-n="${esc(m)}" onclick="invPhone(this.dataset.n,'${esc(t.id)}')">OK</button></div>`}</div>
+        ${ph ? `<a class="pill" style="background:#25d366;color:#08240f;text-decoration:none" href="${waLink(ph, text)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div>`; }).join('') : '<div class="muted">В выезде пока только вы — добавьте участников.</div>'}</div>
+    <div class="hint">Откроется WhatsApp с готовым текстом — останется нажать «Отправить».</div>
+    <button class="btn sec" onclick="closeSheet()">Готово</button>`);
+}
+function invPhone(name, tripId){
+  const inp = document.getElementById('ph_' + name); const v = inp ? inp.value : '';
+  if (!phoneOk(v)) return toast('Проверьте номер телефона');
+  saveFriend(name, v); openInvite(tripId);
+}
+
+/* --- друзья --- */
+function openFriends(){
+  const list = [...DB.friends].sort((a,b)=>a.name.localeCompare(b.name,'ru'));
+  const noPhone = allNames().filter(n => !friendOf(n) && n !== ME);
+  openSheet(`<h3>Друзья · ${list.length}</h3>
+    <div class="muted" style="font-size:14px;margin-top:-8px">Общий список для всех. Добавить может любой — сразу с номером телефона.</div>
+    <div style="margin-top:14px">${list.map(f => `<button class="xfer" style="width:100%;text-align:left" data-id="${esc(f.id)}" onclick="editFriend(this.dataset.id)">${av(f.name)}<div class="grow"><div style="font-weight:700" class="ell">${esc(f.name)}</div><div class="muted num" style="font-size:12.5px">${f.phone ? esc(fmtPhone(f.phone)) : '<span style="color:var(--red)">нет номера</span>'}</div></div><span class="dim">✎</span></button>`).join('')}
+    ${noPhone.map(n => `<button class="xfer" style="width:100%;text-align:left" data-n="${esc(n)}" onclick="editFriend(null,this.dataset.n)">${av(n)}<div class="grow"><div style="font-weight:700" class="ell">${esc(n)}</div><div style="font-size:12.5px;color:var(--red)">нет номера — нажмите, чтобы добавить</div></div><span class="dim">✎</span></button>`).join('')}</div>
+    <label class="l">Добавить друга</label>
+    <div class="two"><input class="inp" id="frName" placeholder="Имя" maxlength="24"><input class="inp" id="frPhone" placeholder="+7 700 000 00 00" inputmode="tel" maxlength="20"></div>
+    <div class="hint err" id="frErr"></div>
+    <button class="btn" onclick="addFriend()">＋ Добавить</button>`);
+}
+function addFriend(){
+  const n = String($('#frName').value||'').replace(/[,:'"\\]/g,'').trim(), ph = $('#frPhone').value;
+  const err = m => { $('#frErr').textContent = m; };
+  if (!n) return err('Введите имя');
+  if (!phoneOk(ph)) return err('Введите номер телефона (например +7 701 123 45 67)');
+  const ex = friendOf(n); if (ex && ex.phone) return err(`${ex.name} уже есть в списке`);
+  saveFriend(ex ? ex.name : n, ph); toast('✓ ' + n + ' добавлен'); openFriends();
+}
+function editFriend(id, name){
+  const f = id ? DB.friends.find(x=>x.id===id) : {name, phone:''};
+  openSheet(`<h3>${esc(f.name)}</h3>
+    <label class="l">Телефон</label><input class="inp" id="efPhone" inputmode="tel" value="${esc(f.phone ? fmtPhone(f.phone) : '')}" placeholder="+7 700 000 00 00">
+    <div class="hint err" id="efpErr"></div>
+    <button class="btn" data-n="${esc(f.name)}" onclick="if(!phoneOk($('#efPhone').value)){$('#efpErr').textContent='Проверьте номер';return;} saveFriend(this.dataset.n,$('#efPhone').value); toast('Сохранено'); openFriends()">Сохранить</button>
+    <button class="btn sec sm" onclick="openFriends()">‹ Назад</button>`);
+}
+
+/* --- форма выезда --- */
+let tf = null;
+function openTripForm(id){
+  const t = id ? DB.trips.find(x=>x.id===id) : null;
+  tf = t ? {...t, members:[...t.members]} : {id: uid('t'), name:'', emoji:'🏕️', dateFrom: today(), dateTo:'', place:'', members:[ME], status:'open', createdBy: ME, createdAt: nowIso()};
+  tf._isNew = !t; drawTripForm();
+}
+function drawTripForm(){
+  const sug = allNames().filter(n => !tf.members.includes(n));
+  openSheet(`<h3>${tf._isNew ? 'Новый выезд' : 'Редактировать выезд'}</h3>
+    <div class="emojis">${EMOJIS.map(e=>`<button class="${tf.emoji===e?'on':''}" onclick="tf.emoji='${e}';drawTripForm()">${e}</button>`).join('')}</div>
+    <label class="l">Название</label><input class="inp" id="tfName" placeholder="Рыбалка на Капчагае" value="${esc(tf.name)}" oninput="tf.name=this.value" maxlength="60">
+    <label class="l">Место</label><input class="inp" id="tfPlace" placeholder="Необязательно" value="${esc(tf.place)}" oninput="tf.place=this.value" maxlength="60">
+    <div class="two"><div><label class="l">С</label><input class="inp" type="date" value="${esc(tf.dateFrom)}" onchange="tf.dateFrom=this.value"></div>
+      <div><label class="l">По</label><input class="inp" type="date" value="${esc(tf.dateTo)}" onchange="tf.dateTo=this.value"></div></div>
+    <label class="l">Участники · ${tf.members.length}</label>
+    <div class="chips">${tf.members.map(m=>`<button class="chip on" data-n="${esc(m)}" onclick="tfRemove(this.dataset.n)">${av(m)}${esc(m)}<span class="x">✕</span></button>`).join('')}</div>
+    ${sug.length ? `<div class="hint" style="margin:12px 2px 6px">Добавить из друзей:</div><div class="chips">${sug.map(n=>`<button class="chip" data-n="${esc(n)}" onclick="tfAdd(this.dataset.n)">${av(n)}${esc(n)}</button>`).join('')}</div>` : ''}
+    <div class="hint" style="margin:14px 2px 6px">Новый человек:</div>
+    <div class="two"><input class="inp" id="tfNew" placeholder="Имя" maxlength="24"><input class="inp" id="tfPhone" placeholder="+7 700 000 00 00" inputmode="tel" maxlength="20"></div>
+    <button class="btn sec sm" onclick="tfAddNew()">＋ Добавить участника</button>
+    <div class="hint err" id="tfErr"></div>
+    <button class="btn" onclick="saveTrip()">${tf._isNew ? 'Создать выезд' : 'Сохранить'}</button>`);
+}
+function tfAdd(n){ n = String(n||'').replace(/[,:'"\\]/g,'').trim(); if (!n) return; if (!tf.members.includes(n)) tf.members.push(n); drawTripForm(); }
+function tfAddNew(){
+  const n = String($('#tfNew').value||'').replace(/[,:'"\\]/g,'').trim(), ph = $('#tfPhone').value;
+  const err = m => { $('#tfErr').textContent = m; };
+  if (!n) return err('Введите имя');
+  const ex = friendOf(n);
+  if (!(ex && ex.phone) && !phoneOk(ph)) return err('Введите номер телефона (например +7 701 123 45 67)');
+  if (phoneOk(ph)) saveFriend(ex ? ex.name : n, ph);
+  tfAdd(ex ? ex.name : n);
+}
+function tfRemove(n){
+  if (!tf._isNew) {
+    const used = DB.expenses.some(e => e.tripId===tf.id && (e.payer===n || Object.keys(shares(e, [])).includes(n))) || DB.payments.some(p => p.tripId===tf.id && (p.from===n||p.to===n));
+    if (used) return toast(`У ${n} уже есть траты — сначала измените их`);
+  }
+  tf.members = tf.members.filter(m=>m!==n); drawTripForm();
+}
+function saveTrip(){
+  if (!tf.name.trim()) { $('#tfErr').textContent = 'Введите название'; return; }
+  if (!tf.members.length) { $('#tfErr').textContent = 'Добавьте хотя бы одного участника'; return; }
+  const obj = {id:tf.id, name:tf.name.trim(), emoji:tf.emoji, dateFrom:tf.dateFrom, dateTo:tf.dateTo, place:tf.place.trim(), members:tf.members, status:tf.status, createdBy:tf.createdBy, createdAt:tf.createdAt};
+  const isNew = tf._isNew;
+  mutate('saveTrip', obj, upsertLocal('trips', obj));
+  closeSheet();
+  if (isNew) { tab = 'exp'; location.hash = '#/t/' + encodeURIComponent(obj.id); toast('🎉 Выезд создан'); if (obj.members.some(m => m !== ME)) setTimeout(() => openInvite(obj.id), 450); }
+  else toast('Сохранено');
+}
+function toggleClose(id){
+  const t = DB.trips.find(x=>x.id===id); const obj = {...t, status: t.status==='closed' ? 'open' : 'closed'};
+  mutate('saveTrip', obj, upsertLocal('trips', obj));
+  toast(obj.status==='closed' ? '🏁 Выезд завершён' : 'Выезд снова открыт');
+  if (obj.status==='closed') setTab('sum');
+}
+function delTrip(id){
+  const t = DB.trips.find(x=>x.id===id);
+  if (!confirm(`Удалить «${t.name}» вместе со всеми тратами? Это нельзя отменить.`)) return;
+  mutate('deleteTrip', {id}, () => { DB.trips = DB.trips.filter(x=>x.id!==id); DB.expenses = DB.expenses.filter(x=>x.tripId!==id); DB.payments = DB.payments.filter(x=>x.tripId!==id); });
+  location.hash = '#/'; toast('Выезд удалён');
+}
+
+/* --- форма траты --- */
+let ef = null;
+function openExpForm(tripId, expId){
+  const t = DB.trips.find(x=>x.id===tripId);
+  const e = expId ? DB.expenses.find(x=>x.id===expId) : null;
+  if (e) {
+    const raw = String(e.splitAmong||'');
+    const custom = raw.includes(':');
+    const sh = shares(e, t.members);
+    ef = {...e, mode: custom ? 'custom' : 'equal', among: custom ? t.members.slice() : (splitList(raw).length ? splitList(raw) : t.members.slice()), custom: custom ? Object.fromEntries(Object.entries(sh).map(([k,v])=>[k, String(Math.round(v))])) : {}};
+  } else {
+    ef = {id: uid('e'), tripId, title:'', amount:'', category:'Еда', payer: t.members.includes(ME) ? ME : t.members[0], among: t.members.slice(), mode:'equal', custom:{}, date: today(), addedBy: ME, createdAt: nowIso()};
+  }
+  ef._isNew = !e; ef._closed = t.status === 'closed'; drawExpForm();
+  if (ef._isNew) setTimeout(()=>{ const a = $('#efAmt'); a && a.focus(); }, 320);
+}
+function drawExpForm(){
+  const t = DB.trips.find(x=>x.id===ef.tripId);
+  const amt = Number(String(ef.amount).replace(/\s/g,'').replace(',','.'))||0;
+  const per = ef.among.length ? amt/ef.among.length : 0;
+  const customSum = Object.values(ef.custom).reduce((s,v)=>s+(Number(v)||0),0);
+  const ro = ef._closed;
+  openSheet(`<h3>${ef._isNew ? 'Новая трата' : ro ? 'Трата' : 'Изменить трату'}</h3>
+    <div class="amount"><input id="efAmt" inputmode="decimal" placeholder="0" value="${esc(ef.amount)}" oninput="efAmount(this)" ${ro?'disabled':''}><span>₸</span></div>
+    <input class="inp" placeholder="На что? (шашлык, бензин, домик…)" value="${esc(ef.title)}" oninput="ef.title=this.value" maxlength="60" ${ro?'disabled':''}>
+    <label class="l">Категория</label>
+    <div class="chips">${CATS.map(c=>`<button class="chip noav ${ef.category===c.k?'on':''}" onclick="ef.category='${c.k}';drawExpForm()" ${ro?'disabled':''}>${c.i} ${c.k}</button>`).join('')}</div>
+    <label class="l">Кто платил</label>
+    <div class="chips">${t.members.map(m=>`<button class="chip ${ef.payer===m?'on':''}" data-n="${esc(m)}" onclick="ef.payer=this.dataset.n;drawExpForm()" ${ro?'disabled':''}>${av(m)}${esc(m)}</button>`).join('')}</div>
+    <div class="row between" style="margin:16px 2px 7px"><label class="l" style="margin:0">На кого делим</label>
+      <div class="seg" style="width:190px"><button class="${ef.mode==='equal'?'on':''}" onclick="ef.mode='equal';drawExpForm()" ${ro?'disabled':''}>Поровну</button><button class="${ef.mode==='custom'?'on':''}" onclick="efCustom()" ${ro?'disabled':''}>Суммами</button></div></div>
+    ${ef.mode==='equal' ? `
+      <div class="chips">${t.members.map(m=>`<button class="chip ${ef.among.includes(m)?'on':''}" data-n="${esc(m)}" onclick="efToggle(this.dataset.n)" ${ro?'disabled':''}>${av(m)}${esc(m)}</button>`).join('')}</div>
+      <div class="hint">${ef.among.length ? `По <b class="num" style="color:var(--text)">${money(per)}</b> на каждого из ${ef.among.length}` : 'Выберите хотя бы одного'} · <button class="linkbtn" onclick="ef.among=${ef.among.length===t.members.length?'[]':'DB.trips.find(x=>x.id===ef.tripId).members.slice()'};drawExpForm()" ${ro?'disabled':''}>${ef.among.length===t.members.length?'снять всех':'выбрать всех'}</button></div>`
+    : `${t.members.map(m=>`<div class="custom-row">${av(m)}<div class="grow ell" style="font-weight:600">${esc(m)}</div><input class="inp num" inputmode="decimal" placeholder="0" value="${esc(ef.custom[m]||'')}" data-n="${esc(m)}" oninput="ef.custom[this.dataset.n]=this.value.replace(/[^\\d.,]/g,'').replace(',','.');efCustomHint()" ${ro?'disabled':''}></div>`).join('')}
+      <div class="hint" id="efCH">${customHint(amt, customSum)}</div>`}
+    <label class="l">Дата</label><input class="inp" type="date" value="${esc(ef.date)}" onchange="ef.date=this.value" ${ro?'disabled':''}>
+    <div class="hint err" id="efErr"></div>
+    ${ro ? `<div class="hint">Выезд завершён — траты не редактируются.</div>` : `<button class="btn" onclick="saveExp()">${ef._isNew ? 'Добавить' : 'Сохранить'}</button>
+    ${!ef._isNew ? `<button class="btn danger sm" onclick="delExp()">Удалить трату</button>` : ''}`}
+    ${!ef._isNew ? `<div class="hint" style="text-align:center;margin-top:14px">Добавил ${esc(ef.addedBy||'—')}</div>` : ''}`);
+}
+function customHint(amt, sum){
+  const diff = Math.round(amt - sum);
+  if (!amt) return 'Сначала введите общую сумму сверху';
+  if (diff === 0) return '✓ Распределено полностью';
+  return diff > 0 ? `<span style="color:var(--amber)">Осталось распределить ${money(diff)}</span>` : `<span style="color:var(--red)">Больше суммы на ${money(-diff)}</span>`;
+}
+function efCustomHint(){ const amt = Number(String(ef.amount).replace(/\s/g,'').replace(',','.'))||0; const s = Object.values(ef.custom).reduce((a,v)=>a+(Number(v)||0),0); const el=$('#efCH'); if(el) el.innerHTML = customHint(amt,s); }
+function efAmount(inp){
+  const v = inp.value.replace(/[^\d.,\s]/g,''); ef.amount = v;
+  if (ef.mode === 'equal') { const amt = Number(v.replace(/\s/g,'').replace(',','.'))||0; const h = inp.closest('.sheet').querySelector('.hint b'); if (h) h.textContent = money(ef.among.length ? amt/ef.among.length : 0); }
+  else efCustomHint();
+}
+function efToggle(n){ ef.among = ef.among.includes(n) ? ef.among.filter(x=>x!==n) : [...ef.among, n]; drawExpForm(); }
+function efCustom(){
+  ef.mode = 'custom';
+  if (!Object.keys(ef.custom).length) { const amt = Number(String(ef.amount).replace(/\s/g,'').replace(',','.'))||0; if (amt && ef.among.length) ef.among.forEach(m => ef.custom[m] = String(Math.round(amt/ef.among.length))); }
+  drawExpForm();
+}
+function saveExp(){
+  const amt = Math.round(Number(String(ef.amount).replace(/\s/g,'').replace(',','.'))*100)/100;
+  const err = m => { $('#efErr').textContent = m; };
+  if (!amt || amt <= 0) return err('Введите сумму');
+  let splitAmong;
+  if (ef.mode === 'equal') {
+    if (!ef.among.length) return err('Выберите, на кого делить');
+    const t = DB.trips.find(x=>x.id===ef.tripId);
+    splitAmong = (ef.among.length === t.members.length) ? '' : ef.among.join(', ');
+  } else {
+    const parts = Object.entries(ef.custom).filter(([,v]) => Number(v) > 0);
+    const sum = parts.reduce((s,[,v])=>s+Number(v),0);
+    if (!parts.length) return err('Укажите суммы участникам');
+    if (Math.abs(sum - amt) >= 1) return err(`Суммы участников (${money(sum)}) не равны общей (${money(amt)})`);
+    splitAmong = parts.map(([n,v]) => n + ':' + Number(v)).join(', ');
+  }
+  const obj = {id:ef.id, tripId:ef.tripId, title:ef.title.trim(), amount:amt, category:ef.category, payer:ef.payer, splitAmong, date:ef.date, addedBy:ef.addedBy, createdAt:ef.createdAt};
+  const isNew = ef._isNew;
+  mutate('saveExpense', obj, upsertLocal('expenses', obj));
+  closeSheet(); toast(isNew ? '✓ Трата добавлена' : 'Сохранено');
+}
+function delExp(){ if (!confirm('Удалить эту трату?')) return; const id = ef.id; mutate('deleteExpense', {id}, removeLocal('expenses', id)); closeSheet(); toast('Трата удалена'); }
+
+function markPaid(tripId, from, to, amount){
+  if (!confirm(`${from} перевёл ${to} ${money(amount)}?`)) return;
+  const obj = {id: uid('p'), tripId, from, to, amount, createdAt: nowIso()};
+  mutate('savePayment', obj, upsertLocal('payments', obj)); toast('✅ Отмечено');
+}
+function undoPay(id){ if (!confirm('Отменить этот перевод?')) return; mutate('deletePayment', {id}, removeLocal('payments', id)); }
+
+function shareTrip(id){
+  const t = DB.trips.find(x=>x.id===id);
+  const url = tripUrl(id);
+  const text = `${t.emoji||''} ${t.name} — записываем общие траты тут:`;
+  if (navigator.share) navigator.share({title: t.name, text, url}).catch(()=>{});
+  else copyText(text + ' ' + url, 'Ссылка скопирована');
+}
+function copySummary(id){
+  const t = DB.trips.find(x=>x.id===id); const c = calc(t);
+  let s = `${t.emoji||''} ${t.name}${t.dateFrom?' ('+fmtRange(t.dateFrom,t.dateTo)+')':''}\n`;
+  s += `Всего: ${money(c.total)} · на человека ≈ ${money(t.members.length?c.total/t.members.length:0)}\n\n`;
+  s += `Кто сколько заплатил:\n` + c.people.map(p => `• ${p.name}: ${money(p.paid)} (доля ${money(p.share)})`).join('\n');
+  s += `\n\n` + (c.transfers.length ? `Переводы:\n` + c.transfers.map(x => `💸 ${x.from} → ${x.to}: ${money(x.amount)}`).join('\n') : '🤝 Все в расчёте!');
+  s += `\n\n` + location.href.split('#')[0] + '#/t/' + encodeURIComponent(id);
+  copyText(s, '📋 Итог скопирован — вставьте в чат');
+}
+function copyText(s, msg){
+  const done = () => toast(msg);
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(s).then(done, () => fallback());
+  else fallback();
+  function fallback(){ const ta = document.createElement('textarea'); ta.value = s; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); done(); }catch(e){ prompt('Скопируйте:', s); } ta.remove(); }
+}
+
+/* ======================= СТАРТ ======================= */
+normalize(DB);
+parseHash();
+render();
+refresh(true);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refresh(true); });
+setInterval(() => { if (document.visibilityState === 'visible' && !$('#sheet').classList.contains('on')) refresh(true); }, 30000);
+</script>
+</body>
+</html>
