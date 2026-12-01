@@ -103,8 +103,8 @@ h1,h2,h3,.display{font-family:Unbounded,Manrope,sans-serif;letter-spacing:-.01em
 .fab:active{transform:translateX(-50%) scale(.96)}
 
 /* sheet */
-.scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;opacity:0;transition:opacity .2s;backdrop-filter:blur(2px)}
-.scrim.on{opacity:1}
+.scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;opacity:0;pointer-events:none;transition:opacity .2s;backdrop-filter:blur(2px)}
+.scrim.on{opacity:1;pointer-events:auto}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-width:560px;margin:0 auto;background:var(--bg2);border:1px solid var(--line);border-bottom:0;border-radius:26px 26px 0 0;padding:10px 18px calc(18px + var(--safeB));max-height:92vh;overflow-y:auto;transform:translateY(100%);transition:transform .28s cubic-bezier(.2,.9,.3,1);-webkit-overflow-scrolling:touch}
 .sheet:not(.on){visibility:hidden;transition:transform .28s,visibility 0s .28s}
 .sheet.on{transform:none}
