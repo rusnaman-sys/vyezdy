@@ -46,11 +46,6 @@ h1,h2,h3,.display{font-family:Unbounded,Manrope,sans-serif;letter-spacing:-.01em
 .me{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);padding:5px 12px 5px 5px;border-radius:99px;font-weight:600;font-size:14px;max-width:50%}
 .iconbtn{width:42px;height:42px;border-radius:14px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font-size:18px;flex:none}
 
-/* avatars */
-.av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12.5px;color:#1a1410;flex:none}
-.av.lg{width:40px;height:40px;font-size:15px}
-.stack{display:flex}.stack .av{border:2px solid var(--card);margin-left:-8px}.stack .av:first-child{margin-left:0}
-
 /* cards */
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
 .trip{display:block;width:100%;text-align:left;margin-bottom:12px;position:relative;overflow:hidden;transition:transform .15s}
@@ -225,6 +220,7 @@ body.notebook-page{
 .notebook-welcome .chip{margin:4px 4px 0 0;background:#fff6e7;border-color:#ae9572;font-size:13px}
 .notebook-welcome .notebook-action{width:100%;margin:16px 0 0;border-radius:11px}
 .portrait{display:inline-block;width:32px;height:32px;flex:none;vertical-align:middle}
+.exp .s .portrait{width:17px;height:17px;margin-right:4px}
 .avatar-options{padding:0;border:0;margin:15px 0 0;min-width:0}
 .avatar-options legend{font-size:13px;font-weight:800;margin-bottom:6px}
 .avatar-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
@@ -282,7 +278,6 @@ const CATS = [
   {k:'Развлечения', i:'🎣'}, {k:'Другое', i:'📦'}
 ];
 const EMOJIS = ['🏕️','🎣','🏔️','🔥','🏖️','🚙','⛺','🛶','🏂','🦌','🌲','🍖','🎉','✈️'];
-const AV_COLORS = ['#ffab40','#5fd68a','#7cc4ff','#ff8fab','#c3a6ff','#ffd166','#6ee7d8','#ff9f68','#a8e06b','#f4a3ff'];
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -296,8 +291,6 @@ const fmtDate = s => { if(!s) return ''; const [y,m,d] = String(s).slice(0,10).s
 const fmtRange = (a,b) => !a ? '' : (!b || a===b) ? fmtDate(a) : fmtDate(a) + ' — ' + fmtDate(b);
 const splitList = s => Array.isArray(s) ? s : String(s||'').split(',').map(x=>x.trim()).filter(Boolean);
 const catIcon = k => (CATS.find(c=>c.k===k)||CATS[CATS.length-1]).i;
-function avColor(name){ let h=0; for(const c of String(name)) h=(h*31+c.charCodeAt(0))>>>0; return AV_COLORS[h%AV_COLORS.length]; }
-const av = (name, cls='') => `<span class="av ${cls}" style="background:${avColor(name)}">${esc(String(name).trim().slice(0,1).toUpperCase())}</span>`;
 
 const store = {
   get(k, d){ try{ const v = localStorage.getItem(k); return v==null ? d : JSON.parse(v); }catch(e){ return d; } },
@@ -349,6 +342,7 @@ function avatarPicker(selected){
     `<button type="button" class="avatar-choice" data-avatar="${id}" aria-label="${label}" aria-pressed="${id === selected}" onclick="chooseAvatar(this)">${portrait(id)}</button>`
   ).join('')}</div></fieldset>`;
 }
+function av(name){ return portrait(portraitId(name)); }
 function chooseAvatar(button){
   button.closest('fieldset').querySelectorAll('[data-avatar]').forEach(item => item.setAttribute('aria-pressed', item === button));
 }
@@ -601,7 +595,7 @@ function notebookView(content, welcome = false){
       </div>
       ${welcome ? '' : `<div class="notebook-controls">
         <button type="button" class="notebook-friends" onclick="openFriends()">Друзья</button>
-        <button type="button" class="notebook-profile" onclick="askMe(true)" aria-label="Сменить имя: ${esc(ME)}"><span class="sync ${syncState === 'ok' ? '' : syncState}" id="sync"></span>${portrait(portraitId(ME))}<span class="ell">${esc(ME)}</span></button>
+        <button type="button" class="notebook-profile" onclick="askMe(true)" aria-label="Сменить имя: ${esc(ME)}"><span class="sync ${syncState === 'ok' ? '' : syncState}" id="sync"></span>${av(ME)}<span class="ell">${esc(ME)}</span></button>
       </div>`}
     </header>
     ${DEMO ? '<div class="demo">Демо-режим. Данные хранятся в этом браузере.</div>' : ''}
@@ -617,7 +611,7 @@ function welcomeView(){
   const names = allNames();
   return notebookView(`<h2>Как вас зовут?</h2>
     <form onsubmit="submitProfile(event,'welcomeName')">
-      ${names.length ? `<div class="chips" aria-label="Выберите своё имя">${names.map(n => `<button type="button" class="chip" data-n="${esc(n)}" onclick="chooseExistingName(this,'welcomeName')">${esc(n)}</button>`).join('')}</div>` : ''}
+      ${names.length ? `<div class="chips" aria-label="Выберите своё имя">${names.map(n => `<button type="button" class="chip" data-n="${esc(n)}" onclick="chooseExistingName(this,'welcomeName')">${av(n)}${esc(n)}</button>`).join('')}</div>` : ''}
       <label for="welcomeName">Ваше имя</label>
       <input class="inp" id="welcomeName" autocomplete="given-name" maxlength="24" placeholder="Например, Рустам" required>
       ${avatarPicker(null)}
@@ -696,7 +690,7 @@ function expList(t, c){
     h += groups[d].map(e => `<button class="exp" onclick="openExpForm('${esc(t.id)}','${esc(e.id)}')">
       <div class="ic">${catIcon(e.category)}</div>
       <div class="grow"><div class="t ell">${esc(e.title || e.category || 'Трата')}</div>
-        <div class="s ell">${esc(e.payer)} оплатил · ${esc(splitHint(e,t))}</div></div>
+        <div class="s ell">${e.payer ? av(e.payer) : ''}${esc(e.payer)} оплатил · ${esc(splitHint(e,t))}</div></div>
       <div class="a num">${money(e.amount)}</div></button>`).join('');
   }
   return h;
@@ -741,7 +735,7 @@ function summary(t, c){
   // проведённые переводы
   if (c.pays.length) {
     h += `<div class="section-t">Уже переведено</div>` + c.pays.map(p => `<div class="xfer" style="opacity:.75">
-      <span style="font-size:18px">✅</span><div class="grow"><div style="font-weight:600;font-size:14px" class="ell">${esc(p.from)} → ${esc(p.to)}</div><div class="num muted" style="font-size:13px">${money(p.amount)}</div></div>
+      ${av(p.from)}<div class="grow"><div style="font-weight:600;font-size:14px" class="ell">${esc(p.from)} → ${esc(p.to)}</div><div class="num muted" style="font-size:13px">${money(p.amount)}</div></div>
       ${p.from === ME ? `<button type="button" class="pill ghost" data-payment="${esc(p.id)}" onclick="undoPay(this.dataset.payment)">Отменить</button>` : ''}</div>`).join('');
   }
   h += `<button class="btn sec" onclick="copySummary('${esc(t.id)}')">📋 Скопировать итог для чата</button>`;
@@ -773,7 +767,7 @@ function askMe(change){
   openSheet(`<h3>${change ? 'Сменить имя' : 'Привет! Как вас зовут?'}</h3>
     <div class="muted" style="font-size:14px;margin-top:-8px">Имя нужно, чтобы отмечать, кто платил. Запомнится на этом телефоне.</div>
     <form onsubmit="submitProfile(event,'meInp')">
-      ${names.length ? `<div class="chips" style="margin-top:12px">${names.map(n=>`<button type="button" class="chip ${n===ME?'on':''}" onclick="chooseExistingName(this,'meInp')" data-n="${esc(n)}">${portrait(portraitId(n))}${esc(n)}</button>`).join('')}</div>` : ''}
+      ${names.length ? `<div class="chips" style="margin-top:12px">${names.map(n=>`<button type="button" class="chip ${n===ME?'on':''}" onclick="chooseExistingName(this,'meInp')" data-n="${esc(n)}">${av(n)}${esc(n)}</button>`).join('')}</div>` : ''}
       <label class="l" for="meInp">Ваше имя</label>
       <input class="inp" id="meInp" placeholder="Например, Рустам" maxlength="24" value="${esc(ME)}" required>
       ${avatarPicker(ME ? portraitId(ME) : null)}
@@ -872,9 +866,9 @@ function drawTripForm(initial = false){
       <div class="two"><div><label class="l" for="tfFrom">С</label><input class="inp" id="tfFrom" type="date" value="${esc(tf.dateFrom)}" onchange="tf.dateFrom=this.value"></div>
         <div><label class="l" for="tfTo">По</label><input class="inp" id="tfTo" type="date" value="${esc(tf.dateTo)}" onchange="tf.dateTo=this.value"></div></div>
       <h4 class="people-heading">Участники · ${tf.members.length}</h4>
-      <ul class="trip-people">${tf.members.map(m=>`<li class="trip-person">${portrait(portraitId(m))}<span>${esc(m)}</span><button type="button" aria-label="Убрать участника: ${esc(m)}" data-n="${esc(m)}" onclick="tfRemove(this.dataset.n)">×</button></li>`).join('')}</ul>
+      <ul class="trip-people">${tf.members.map(m=>`<li class="trip-person">${av(m)}<span>${esc(m)}</span><button type="button" aria-label="Убрать участника: ${esc(m)}" data-n="${esc(m)}" onclick="tfRemove(this.dataset.n)">×</button></li>`).join('')}</ul>
       <details id="tfAddPerson" ${adding ? 'open' : ''}><summary>Добавить участника</summary>
-        ${sug.length ? `<div class="hint">Из списка друзей</div><div class="chips">${sug.map(n=>`<button type="button" class="chip" data-n="${esc(n)}" onclick="tfAdd(this.dataset.n)">${portrait(portraitId(n))}${esc(n)}</button>`).join('')}</div>` : ''}
+        ${sug.length ? `<div class="hint">Из списка друзей</div><div class="chips">${sug.map(n=>`<button type="button" class="chip" data-n="${esc(n)}" onclick="tfAdd(this.dataset.n)">${av(n)}${esc(n)}</button>`).join('')}</div>` : ''}
         <div class="two trip-add-fields"><input class="inp" id="tfNew" aria-label="Имя участника" placeholder="Имя" value="${esc(newName)}" maxlength="24"><input class="inp" id="tfPhone" aria-label="Телефон участника" placeholder="+7 700 000 00 00" value="${esc(newPhone)}" inputmode="tel" maxlength="20"></div>
         <button type="button" class="btn sec sm" onclick="tfAddNew()">Добавить по номеру</button>
       </details>
